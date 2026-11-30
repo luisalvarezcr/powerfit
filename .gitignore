@@ -1,0 +1,11 @@
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+
+# Respaldos locales de la base de datos (no se suben)
+datos/respaldos/
+
+# Archivos de apoyo que no necesita la app en la nube
+prototipo/
+PowerFit_VistaPrevia.html
+Respaldo_Sistema_Costos_PowerFit.xlsx

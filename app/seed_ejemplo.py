@@ -1,0 +1,199 @@
+﻿"""
+Genera meses PROYECTADOS (julio a octubre 2026) marcados como supuesto academico,
+a partir de la estructura de costos real de noviembre 2026.
+Noviembre 2026 son los datos reales (cargados por seed_noviembre.py).
+
+Criterio de negocio: en un gimnasio establecido, las membresias y los servicios
+se mantienen relativamente constantes (hay rotacion natural de clientes, pero el
+total se mantiene en un rango estrecho). Los costos fijos (alquiler, salarios,
+servicios) NO cambian mes a mes.
+
+Variabilidad aplicada:
+- Socios: rango 115-124 (rotacion natural, +/- 4% alrededor del dato real de 122)
+- Batidos, tes, sesiones: pequena variacion mensual
+- Compras de insumos: ligera variacion para que el consumo varie de forma realista
+- Costos fijos y salarios: constantes (realidad del negocio)
+"""
+import random
+from db import get_conn, init_db
+
+random.seed(2026)  # reproducible: siempre genera los mismos numeros
+
+# Meses proyectados del segundo semestre (julio a octubre). Noviembre es real.
+MESES_PROYECTADOS = [7, 8, 9, 10]
+
+# Socios por mes dentro de un rango realista y estable (rotacion natural)
+SOCIOS = {7: 117, 8: 120, 9: 118, 10: 121}
+# Total de batidos por mes (se reparten entre los 5 sabores). Variabilidad realista.
+BATIDOS = {7: 98, 8: 118, 9: 104, 10: 112}
+TES = {7: 30, 8: 40, 9: 33, 10: 36}
+SESIONES = {7: 9, 8: 7, 9: 10, 10: 8}
+
+# Mix de reparto de batidos entre sabores (proporciones, se escalan al total del mes)
+BATIDOS_MIX = [("BAT25", 2500, 0.36), ("BAT02", 2000, 0.18),
+               ("BAT03", 2500, 0.17), ("BAT04", 2800, 0.14), ("BAT05", 2000, 0.15)]
+
+# Inventario base dimensionado para ~145 productos (igual que noviembre).
+# El generador varia compras y consumo +/-12% por mes para dar realismo.
+INVENTARIO_BASE = [
+    ("INS-001", 800, 24000, 1200, 36000, 350, 0),
+    ("INS-002", 10000, 12000, 16000, 19200, 4000, 0),
+    ("INS-003", 40, 8000, 50, 10000, 14, 1),
+    ("INS-004", 2000, 10000, 2500, 12500, 600, 0),
+    ("INS-005", 1000, 2500, 1500, 3750, 400, 0),
+    ("INS-006", 400, 2400, 300, 1800, 250, 0),
+    ("INS-007", 300, 1800, 400, 2400, 245, 0),
+    ("INS-008", 5, 4000, 4, 3200, 3.5, 0),
+    ("INS-009", 80, 8000, 120, 12000, 55, 0),
+    ("INS-010", 80, 5600, 120, 8400, 55, 0),
+    ("INS-011", 30, 4500, 30, 4500, 25, 0),
+    ("INS-012", 30, 1500, 30, 1500, 25, 0),
+]
+
+GASTOS_BASE = [
+    ("EST-01", "Alquiler mensual", "6.1.05", "03", "Fijo", 400000),
+    ("EST-02", "Electricidad", "6.1.06", "03", "Fijo", 85000),
+    ("EST-03", "Agua", "6.1.07", "03", "Fijo", 25000),
+    ("EST-04", "Internet", "6.1.08", "03", "Fijo", 25000),
+    ("EST-05", "Limpieza y mantenimiento", "6.1.09", "03", "Fijo", 60000),
+    ("EST-06", "Publicidad", "6.2.01", "04", "Fijo", 40000),
+]
+
+# Personal base (misma estructura que noviembre). Las horas del entrenador
+# entre general y personal se ajustan por mes segun las sesiones (ver seed_ejemplo).
+# Barra: Carlos y Blanca, 70% barra (112h) / 30% limpieza (48h, centro 03).
+PERSONAL_BASE = [
+    ("Carlos Cerdas", "Barra de batidos y limpieza", 350000, 105000, 0, 0, 0, 112, 48, 0),
+    ("Blanca Aragón", "Barra de batidos y limpieza", 350000, 105000, 0, 0, 0, 112, 48, 0),
+]
+
+
+def _varia(valor, pct=0.10):
+    """Varia un valor +/- pct de forma aleatoria pero controlada."""
+    factor = 1 + random.uniform(-pct, pct)
+    return round(valor * factor)
+
+
+def limpiar_meses_antiguos():
+    """Elimina cualquier mes de ejemplo distinto a julio-noviembre 2026."""
+    descartar = [f"2026-{m:02d}-01" for m in range(1, 7)]  # enero a junio
+    with get_conn() as conn:
+        for mes in descartar:
+            # borrar ventas de ese mes
+            prefijo = mes[:7]  # 2026-01
+            conn.execute("DELETE FROM ventas WHERE substr(fecha,1,7)=?", (prefijo,))
+            conn.execute("DELETE FROM gastos WHERE substr(fecha,1,7)=?", (prefijo,))
+            conn.execute("DELETE FROM personal WHERE mes=?", (mes,))
+            conn.execute("DELETE FROM inventario WHERE mes=?", (mes,))
+            conn.execute("DELETE FROM reparto WHERE mes=?", (mes,))
+            conn.execute("DELETE FROM actividad WHERE mes=?", (mes,))
+
+
+def seed_ejemplo():
+    init_db()
+    limpiar_meses_antiguos()
+    with get_conn() as conn:
+        for mes_num in MESES_PROYECTADOS:
+            mes = f"2026-{mes_num:02d}-01"
+            fventa = f"2026-{mes_num:02d}-05"
+            fventa6 = f"2026-{mes_num:02d}-06"
+            fventa7 = f"2026-{mes_num:02d}-07"
+
+            # evitar duplicar
+            ya = conn.execute("SELECT COUNT(*) FROM actividad WHERE mes=?", (mes,)).fetchone()[0]
+            if ya:
+                conn.execute("DELETE FROM ventas WHERE substr(fecha,1,7)=?", (mes[:7],))
+                conn.execute("DELETE FROM gastos WHERE substr(fecha,1,7)=?", (mes[:7],))
+                conn.execute("DELETE FROM personal WHERE mes=?", (mes,))
+                conn.execute("DELETE FROM inventario WHERE mes=?", (mes,))
+                conn.execute("DELETE FROM reparto WHERE mes=?", (mes,))
+                conn.execute("DELETE FROM actividad WHERE mes=?", (mes,))
+
+            socios = SOCIOS[mes_num]
+            nbat = BATIDOS[mes_num]
+            ntes = TES[mes_num]
+            nses = SESIONES[mes_num]
+
+            # Ventas
+            ventas = []
+            n = 0
+            for i in range(1, socios + 1):
+                ventas.append((fventa, f"MEM-{mes_num:02d}-{i:03d}", f"Socio {i:03d}", "MEM25", 1, 25000, 0))
+            # batidos repartidos entre sabores segun el mix (se escala al total del mes)
+            repartidos = 0
+            for idx, (cod, precio, prop) in enumerate(BATIDOS_MIX):
+                cant = round(nbat * prop) if idx < len(BATIDOS_MIX) - 1 else (nbat - repartidos)
+                repartidos += cant
+                for _ in range(max(0, cant)):
+                    n += 1
+                    ventas.append((fventa6, f"BAR-{mes_num:02d}-{n:03d}", "Cliente barra", cod, 1, precio, 0))
+            for i in range(1, ntes + 1):
+                ventas.append((fventa6, f"TE-{mes_num:02d}-{i:03d}", "Cliente barra", "TE20", 1, 2000, 0))
+            for i in range(1, nses + 1):
+                ventas.append((fventa7, f"PER-{mes_num:02d}-{i:03d}", "Cliente personal", "PER12", 1, 12000, 0))
+            conn.executemany(
+                "INSERT INTO ventas (fecha,comprobante,cliente,producto,cantidad,precio_unit,descuento) "
+                "VALUES (?,?,?,?,?,?,?)", ventas)
+
+            # Gastos (fijos constantes)
+            conn.executemany(
+                "INSERT INTO gastos (fecha,comprobante,proveedor,concepto,cuenta,centro,comportamiento,monto,notas) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
+                [(fventa, g[0], "Proyeccion", g[1], g[2], g[3], g[4], g[5],
+                  "PROYECCION - estructura real de nov 2026") for g in GASTOS_BASE])
+
+            # Personal: barra (2 personas) + equipo de entrenamiento.
+            # Horas del entrenador: ~1.25 h por sesion personal, resto a general (total 160h).
+            horas_pers = min(20, max(5, round(nses * 1.25)))
+            horas_gral = 160 - horas_pers
+            entrenamiento = ("Equipo de entrenamiento (Shirley / Alexandra)",
+                             "Entrenamiento general y personal",
+                             450000, 135000, 0, horas_gral, horas_pers, 0, 0, 0)
+            personal_mes = [entrenamiento] + list(PERSONAL_BASE)
+            conn.executemany(
+                "INSERT INTO personal (mes,persona,puesto,remuneracion,cargas,otros,horas_01g,horas_01p,horas_02,horas_03,horas_04) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                [(mes, *p) for p in personal_mes])
+
+            # Inventario (NIC 2 - costo promedio ponderado).
+            # Supuesto declarado: los PRECIOS unitarios de compra se mantienen
+            # constantes (iguales a noviembre). Lo que varia mes a mes es el VOLUMEN
+            # (cantidad comprada y consumida), ligado a las ventas del periodo.
+            # Asi el costo unitario promedio es estable y solo cambia el costo TOTAL
+            # por el nivel de actividad. Es un supuesto conservador y defendible.
+            factor_vol = socios / 122.0  # nivel de actividad del mes vs. noviembre
+            inv_mes = []
+            for row in INVENTARIO_BASE:
+                cod, ci, vi, cc, vc, cf, merma = row
+                cu = (vi + vc) / (ci + cc) if (ci + cc) else 0   # precio unitario estable
+                # consumo base de noviembre, escalado por el nivel de actividad del mes
+                consumo_base = (ci + cc) - cf
+                consumo2 = max(0, round(consumo_base * factor_vol))
+                # compras ajustadas al consumo (mantener un saldo final similar)
+                cc2 = max(0, round(consumo2 + cf - ci))
+                vc2 = round(cc2 * cu)
+                cf2 = max(0, (ci + cc2) - consumo2)
+                inv_mes.append((mes, cod, ci, vi, cc2, vc2, cf2, merma))
+            conn.executemany(
+                "INSERT INTO inventario (mes,insumo,cant_inicial,valor_inicial,cant_comprada,valor_compras,cant_final,merma) "
+                "VALUES (?,?,?,?,?,?,?,?)", inv_mes)
+
+            # Reparto
+            conn.executemany(
+                "INSERT INTO reparto (mes,centro_origen,criterio,pct_01g,pct_01p,pct_02) VALUES (?,?,?,?,?,?)",
+                [(mes, "03", "Prorrateo admin por ingresos (proyeccion)", 0.9842, 0.0077, 0.0081),
+                 (mes, "04", "Prorrateo marketing por ingresos (proyeccion)", 0.9842, 0.0077, 0.0081)])
+
+            # Actividad
+            conn.execute(
+                "INSERT INTO actividad (mes,clientes_activos,visitas,clases,sesiones,horas_personales,notas) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (mes, socios, 0, 0, nses, nses, "PROYECCION - supuesto academico basado en nov 2026"))
+
+    import motor_costos
+    motor_costos.registrar_reparto_real()
+    print("Meses proyectados (jul-oct 2026) generados con variabilidad realista.")
+
+
+if __name__ == "__main__":
+    seed_ejemplo()

@@ -1,0 +1,10 @@
+[server]
+# Arranca sin preguntar el correo en la consola (evita que la app se quede trabada)
+headless = true
+port = 8501
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "dark"
