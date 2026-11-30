@@ -11,6 +11,7 @@ Proyecto del curso CP-460 *Selección, Diseño e Implementación de un Sistema d
 - Costea cada servicio y producto por **órdenes específicas**: materiales directos + mano de obra directa + costos indirectos aplicados con tasa predeterminada sobre capacidad normal.
 - Reparte cada mes el costo de Administración y Marketing a los centros productivos según sus ingresos.
 - Genera el estado de costos del servicio prestado, el estado de resultados y el estado por centro de costo, con filtro de período y descarga en Excel con formato oficial.
+- La captura se hace con formularios guiados: el usuario registra ventas, gastos, compras y conteos, y la aplicación calcula precios, cuentas, cargas sociales, consumo y clientes activos.
 - Toda la información se edita desde la aplicación. Cada cambio se valida y se guarda completo o no se guarda; los meses se revisan con controles y se cierran para protegerlos; cada cambio queda en una bitácora y la base se respalda sola cada día.
 
 Base normativa: NIC 2 (inventarios), NIC 16 (depreciación), NIC 19 (beneficios a empleados) y NIIF 15 (ingresos).
@@ -43,6 +44,7 @@ Requiere Python 3.11 o superior.
 | `app/motor_costos.py` | Motor de cálculo de costos y estados |
 | `app/reportes_excel.py` | Estados en Excel con formato de presentación |
 | `app/edicion.py` | Edición de tablas con validación, bloqueo de meses cerrados, bitácora y respaldo automático |
+| `app/captura.py` | Cálculos automáticos de la captura: precios, clasificación de gastos, cargas sociales, inventario y clientes activos |
 | `app/operacion.py` | Controles del mes, cierre, reapertura y preparación de un mes nuevo |
 | `app/catalogo_cuentas.py` | Catálogo de cuentas del Manual de Cuentas |
 | `app/db.py` | Esquema de la base de datos SQLite |

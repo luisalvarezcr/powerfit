@@ -23,7 +23,7 @@ PRODUCTIVOS = list(centros_df[centros_df["tipo"] == "productivo"]["codigo"])
 TIPOS = ["Servicio", "Batido", "Bebida", "Producto"]
 
 t_prod, t_act, t_cta, t_cen, t_cap = st.tabs(
-    ["🏋️ Productos y servicios", "🛠️ Equipos", "📒 Cuentas contables", "🏢 Centros de costo", "📏 Capacidad normal"])
+    ["🏋️ Productos y servicios", "🛠️ Equipos", "📒 Cuentas contables", "🏢 Centros de costo", "📏 Parámetros"])
 
 
 def usado(sql, valor):
@@ -262,3 +262,23 @@ with t_cap:
                 ed.registrar_bitacora(conn, "parametros", "edición",
                                       f"Capacidad normal: 01-G {v_g}, 01-P {v_p}, 02 {v_b}")
             st.success("Capacidad normal guardada.")
+
+    st.divider()
+    st.markdown("La **tasa de cargas sociales** se aplica al salario cuando se registra o modifica una persona en "
+                "Captura de datos → Personal. Incluye las cargas patronales y las provisiones de aguinaldo y "
+                "vacaciones (NIC 19). Los meses ya registrados conservan sus cargas hasta que se modifique a la persona.")
+    with st.form("tasa_cargas"):
+        tasa_actual = 0.30
+        with db.get_conn() as conn:
+            fila = conn.execute("SELECT valor FROM parametros WHERE clave='tasa_cargas'").fetchone()
+        if fila:
+            tasa_actual = float(fila[0])
+        v_t = st.number_input("Tasa de cargas sociales (% del salario)", min_value=0.0, max_value=100.0,
+                              step=0.5, value=round(tasa_actual * 100, 2))
+        if st.form_submit_button("Guardar tasa", type="primary"):
+            ed.respaldo_automatico()
+            with db.get_conn() as conn:
+                conn.execute("INSERT OR REPLACE INTO parametros (clave, valor) VALUES ('tasa_cargas', ?)",
+                             (str(v_t / 100),))
+                ed.registrar_bitacora(conn, "parametros", "edición", f"Tasa de cargas sociales: {v_t:g} %")
+            st.success("Tasa de cargas sociales guardada.")
