@@ -201,7 +201,8 @@ def seed():
             conn.execute(f"DELETE FROM {t}")
 
         conn.executemany("INSERT INTO centros VALUES (?,?,?,?)", CENTROS)
-        conn.executemany("INSERT INTO cuentas VALUES (?,?,?,?)", CUENTAS)
+        from catalogo_cuentas import CUENTAS as CATALOGO   # las 118 cuentas del Manual de Cuentas
+        conn.executemany("INSERT OR IGNORE INTO cuentas VALUES (?,?,?,?)", CATALOGO + CUENTAS)
         conn.executemany("INSERT INTO productos VALUES (?,?,?,?,?,?,?)", PRODUCTOS)
         conn.executemany("INSERT INTO insumos VALUES (?,?,?)", INSUMOS)
         conn.executemany(

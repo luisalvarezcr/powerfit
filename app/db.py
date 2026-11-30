@@ -181,10 +181,25 @@ CREATE TABLE IF NOT EXISTS actividad (
     notas               TEXT
 );
 
--- Parametro: tasa predeterminada de CIF (como % sobre MOD)
+-- Parametros del sistema (por ejemplo, capacidad normal por centro)
 CREATE TABLE IF NOT EXISTS parametros (
     clave   TEXT PRIMARY KEY,
     valor   TEXT
+);
+
+-- Meses cerrados: no se pueden modificar hasta reabrirlos
+CREATE TABLE IF NOT EXISTS cierres (
+    mes             TEXT PRIMARY KEY,   -- primer dia del mes ISO
+    fecha_cierre    TEXT NOT NULL
+);
+
+-- Bitacora de cambios hechos desde la aplicacion
+CREATE TABLE IF NOT EXISTS bitacora (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    fecha_hora  TEXT NOT NULL,
+    tabla       TEXT NOT NULL,
+    accion      TEXT NOT NULL,
+    detalle     TEXT
 );
 """
 

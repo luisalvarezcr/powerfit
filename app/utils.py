@@ -136,14 +136,17 @@ def selector_periodo(st, key_prefix="per"):
     """
     st.sidebar.subheader("Período de análisis")
     tipo = st.sidebar.selectbox(
-        "Tipo de periodo",
+        "Tipo de período",
         ["Mes", "Trimestre", "Acumulado del año (YTD)", "Año completo"],
         index=0, key=f"{key_prefix}_tipo")
-    anio = st.sidebar.selectbox("Año", [2026], index=0, key=f"{key_prefix}_anio")
+    ini_datos, fin_datos = rango_datos()
+    anios = list(range(int(ini_datos[:4]), int(fin_datos[:4]) + 1))
+    anio = st.sidebar.selectbox("Año", anios, index=len(anios) - 1, key=f"{key_prefix}_anio")
+    mes_reciente = int(fin_datos[5:7]) if anio == int(fin_datos[:4]) else 12
 
     if tipo == "Mes":
         mes_nombres = [MESES_ES[i].capitalize() for i in range(1, 13)]
-        mes_sel = st.sidebar.selectbox("Mes", mes_nombres, index=10, key=f"{key_prefix}_mes")
+        mes_sel = st.sidebar.selectbox("Mes", mes_nombres, index=mes_reciente - 1, key=f"{key_prefix}_mes")
         mes_num = mes_nombres.index(mes_sel) + 1
         desde, hasta = rango_periodo("mes", anio, mes=mes_num)
         etiqueta = f"{mes_sel} {anio}"

@@ -6,7 +6,7 @@ import db
 import motor_costos as m
 import utils as u
 
-st.set_page_config(page_title="Catalogo de insumos · Power Fit", page_icon=u.ICONO, layout="wide")
+st.set_page_config(page_title="Catálogo de insumos · Power Fit", page_icon=u.ICONO, layout="wide")
 db.init_db()
 u.aplicar_marca(st)
 desde, hasta, etiqueta = u.mes_mas_reciente()
@@ -124,7 +124,7 @@ with tab_recetas:
             with st.expander("\u2795 Agregar insumo a la receta"):
                 with st.form("add_rec", clear_on_submit=True):
                     ins = st.selectbox("Insumo", insumos_all)
-                    cant = st.number_input("Cantidad por porcion", min_value=0.0, step=0.01, format="%.2f")
+                    cant = st.number_input("Cantidad por porción", min_value=0.0, step=0.01, format="%.2f")
                     if st.form_submit_button("Agregar", type="primary"):
                         try:
                             with db.get_conn() as conn:

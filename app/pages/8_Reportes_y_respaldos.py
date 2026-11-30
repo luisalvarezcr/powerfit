@@ -97,7 +97,7 @@ with col2:
             for r in respaldos])
         st.dataframe(df_bk, use_container_width=True, hide_index=True)
     else:
-        st.info("Aun no hay respaldos. Crea el primero con el boton de arriba.")
+        st.info("Aún no hay respaldos. Creá el primero con el botón de arriba.")
 
 st.divider()
 st.caption("Toda la información vive en un solo archivo local (datos/powerfit.db). "

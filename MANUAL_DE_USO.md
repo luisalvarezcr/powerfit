@@ -9,9 +9,10 @@ Este manual explica para qué sirve cada sección de la aplicación y cómo usar
 3. Cómo moverse dentro de la aplicación
 4. Conceptos que conviene conocer
 5. Las secciones, una por una
-6. Tareas frecuentes, paso a paso
-7. Reglas para que los números sean correctos
-8. Problemas comunes y cómo resolverlos
+6. Cómo editar las tablas
+7. Tareas frecuentes, paso a paso
+8. Reglas para que los números sean correctos
+9. Problemas comunes y cómo resolverlos
 
 ---
 
@@ -21,7 +22,8 @@ La aplicación le dice a Power Fit **cuánto le cuesta prestar cada servicio** y
 
 Con ella se puede:
 
-- Registrar las ventas, los gastos, los productos y las recetas de la barra.
+- Registrar y corregir las ventas, los gastos, el personal, el inventario, los productos, los equipos y las recetas de la barra.
+- Revisar que cada mes esté completo y cuadrado, y cerrarlo para que nadie lo modifique por error.
 - Ver el **estado de costos** (cuánto costó prestar los servicios) y el **estado de resultados** (cuánto se ganó) de cualquier mes, trimestre o del año.
 - Saber cuánto cuesta una membresía, una sesión personal o cada batido, y cuánto deja cada uno.
 - Descargar los estados en Excel, listos para imprimir o presentar.
@@ -68,7 +70,9 @@ Las secciones **Estado de costos** y **Estado de resultados** tienen, en la barr
 
 Debajo aparece el **Rango** de fechas que se está analizando. La aplicación solo toma en cuenta los meses que tienen ventas registradas; por eso, por ejemplo, el acumulado del año termina en el último mes con datos y no en diciembre. Si elegís un mes sin ventas, aparece el aviso *"Este período no tiene ventas registradas"*.
 
-Las demás secciones trabajan siempre con el **mes más reciente** que tiene datos.
+**El mes de trabajo**
+
+**Captura de datos** y **Controles y cierre** tienen arriba una lista para elegir el mes con el que se trabaja. Las demás secciones usan siempre el **mes más reciente** que tiene datos.
 
 ---
 
@@ -87,6 +91,9 @@ Las demás secciones trabajan siempre con el **mes más reciente** que tiene dat
 | **Margen de contribución** | Precio de venta menos el costo de los materiales. Es lo que deja cada venta para pagar los demás costos. |
 | **Capacidad normal** | Lo que cada área puede atender en un mes normal: 125 socios, 10 sesiones personales y 150 productos de barra. |
 | **Punto de equilibrio** | Las ventas mínimas para no perder dinero. |
+| **Conteo físico** | Contar al final del mes cuánto queda de cada insumo. Con ese conteo se calcula lo que se consumió. |
+| **Cierre del mes** | Marcar un mes como terminado. Un mes cerrado se puede consultar, pero no modificar. |
+| **Bitácora** | Registro automático de cada cambio hecho en la aplicación, con fecha y hora. |
 
 ---
 
@@ -156,67 +163,36 @@ Trabaja con el mes más reciente. Contiene:
 
 ### 5.5 Captura de datos
 
-**Para qué sirve:** registrar y corregir la información del día a día. Tiene tres pestañas.
+**Para qué sirve:** registrar y corregir la información de cada mes.
 
-**Pestaña Productos y servicios**
+Arriba elegí el **Mes de trabajo**. La lista incluye todos los meses con datos y, al final, el mes siguiente marcado como *(mes nuevo)*.
 
-Muestra el catálogo de todo lo que se vende.
+**Preparar un mes nuevo**
 
-- **Agregar producto:** abrí el recuadro y completá:
+Al elegir un mes nuevo aparece el recuadro **Preparar mes**, que copia del mes anterior lo que normalmente se repite. Marcá lo que querés copiar:
 
-  | Campo | Qué poner |
-  |---|---|
-  | Código | Un código corto y único, por ejemplo `BAT06`. |
-  | Nombre | El nombre que se verá en reportes. |
-  | Tipo | Servicio, Batido, Bebida o Producto. |
-  | Centro | 01-G para membresías y clases, 01-P para sesiones personales, 02 para la barra. |
-  | Precio ref. neto | Precio de venta sin IVA. |
-  | Cuenta de ingreso | Cuenta contable del ingreso (ver el Manual de Cuentas). |
-  | Notas | Opcional. |
+- El personal (salarios y horas).
+- Los gastos fijos (alquiler, servicios, publicidad).
+- El inventario inicial, igual al conteo final del mes anterior.
+- Los clientes activos.
 
-  Hacé clic en **Guardar**.
-- **Editar / borrar producto:** elegí el producto, cambiá el precio o el nombre y hacé clic en **Actualizar**. **Borrar** solo funciona si el producto no tiene ventas ni receta; si las tiene, conviene cambiarle el nombre (por ejemplo, agregarle "(descontinuado)") para conservar su historial.
-- **Exportar catálogo (Excel):** descarga la lista.
+Hacé clic en **Preparar mes** y después corregí lo que haya cambiado. Las ventas no se copian: se registran todas.
 
-**Pestaña Ventas**
+Si el mes está **cerrado**, aparece un aviso con candado y las tablas quedan solo para consulta.
 
-Muestra las últimas 200 ventas. La columna **id** es el número de cada venta.
+**Pestañas**
 
-- **Registrar venta:** abrí el recuadro y completá:
+Todas las tablas se editan directamente; la forma de hacerlo se explica en la sección 6.
 
-  | Campo | Qué poner |
-  |---|---|
-  | Fecha del ingreso | El día en que se prestó el servicio o se vendió el producto. |
-  | Producto | El código del producto. |
-  | Cliente / referencia | Nombre o código del socio. Opcional. |
-  | Cantidad | Unidades vendidas. |
-  | Precio unitario | Precio sin IVA. Si se deja en 0, se usa el precio del catálogo. |
-  | Descuento total | Descuento de toda la línea, sin IVA. |
-  | Comprobante | Número de factura o tiquete. |
+| Pestaña | Qué se registra | Columnas principales |
+|---|---|---|
+| **Ventas** | Cada venta del mes. | Fecha, comprobante, cliente, producto, cantidad, precio unitario y descuento, sin IVA. Si el precio se deja en 0 o en blanco, se usa el del catálogo. Debajo se ve el total de ingresos netos del mes y la lista de productos. |
+| **Gastos** | Cada gasto del mes. | Fecha, comprobante, proveedor, concepto, cuenta (5.x o 6.x), centro, comportamiento (Fijo o Variable), monto sin IVA y notas. Debajo se ven las cuentas disponibles. |
+| **Personal** | Una fila por persona. | Salario, cargas y provisiones (cargas sociales, aguinaldo y vacaciones), otros costos y las horas que trabaja en cada centro. Debajo, una tabla muestra cuánto del costo de cada persona va a cada centro. |
+| **Inventario** | Una fila por insumo de la barra. | Cantidad y valor inicial, cantidad y valor comprado, cantidad final según el conteo físico y merma (producto dañado o vencido). Debajo, la tabla **Consumo del mes** compara el consumo real con el que indican las recetas. |
+| **Clientes activos** | Datos de actividad del mes. | Clientes activos, visitas, clases, sesiones personales, horas de entrenamiento personal y notas. Se guarda con el botón **Guardar**. |
 
-  Hacé clic en **Registrar venta**.
-- **Borrar venta por ID:** escribí el número de la columna **id** y hacé clic en **Borrar venta**.
-- **Exportar ventas (Excel):** descarga la lista.
-
-**Pestaña Gastos**
-
-Muestra los últimos 200 gastos.
-
-- **Registrar gasto:** abrí el recuadro y completá:
-
-  | Campo | Qué poner |
-  |---|---|
-  | Fecha del gasto | El día al que corresponde el gasto. |
-  | Concepto | Qué se pagó, por ejemplo "Electricidad de noviembre". |
-  | Cuenta contable | La cuenta del Manual de Cuentas, por ejemplo 6.1.06 Electricidad. |
-  | Centro | El área a la que pertenece. Los gastos generales van en 03; la publicidad en 04; el mantenimiento de máquinas en 01-G. |
-  | Comportamiento | **Fijo** si se paga igual cada mes (alquiler); **Variable** si cambia con el volumen. |
-  | Monto | El monto sin IVA. |
-  | Notas | Opcional. |
-
-  Hacé clic en **Registrar gasto**.
-- **Borrar gasto por ID:** escribí el número de la columna **id** y hacé clic en **Borrar gasto**.
-- **Exportar gastos (Excel):** descarga la lista.
+La aplicación revisa cada fila antes de guardar. Por ejemplo, no acepta una venta con fecha de otro mes, un gasto sin cuenta, una persona sin horas o un inventario final mayor que lo disponible.
 
 ### 5.6 Catálogo de insumos
 
@@ -239,7 +215,55 @@ Elegí un batido o una bebida para ver sus ingredientes, la cantidad por porció
 
 Si cambia una receta, el costo del producto se actualiza solo en el Costeo por servicio.
 
-### 5.7 Reportes y respaldos
+### 5.7 Configuración
+
+**Para qué sirve:** mantener los datos que cambian poco. Tiene cinco pestañas.
+
+| Pestaña | Qué contiene | Qué se puede hacer |
+|---|---|---|
+| **Productos y servicios** | Todo lo que se vende: código, nombre, tipo, centro, precio sin IVA y cuenta de ingreso. | Editar en la tabla; agregar con **Agregar producto o servicio**; borrar con **Borrar producto**. Un producto con ventas o receta no se puede borrar: agregale "(descontinuado)" al nombre. Cambiar un precio no modifica las ventas ya registradas. |
+| **Equipos** | Los activos con su centro, inicio de uso, costo, valor residual, vida útil y último mes de uso. Debajo se ve la depreciación mensual de cada uno. | Editar en la tabla; agregar con **Agregar equipo**; borrar con **Borrar equipo**. Si un equipo se dio de baja, es mejor anotar su **último mes de uso** que borrarlo. |
+| **Cuentas contables** | El catálogo completo del Manual de Cuentas. | Cambiar nombres; agregar una cuenta con código de la forma `6.1.21`; borrar una cuenta que no tenga gastos ni productos. |
+| **Centros de costo** | Los cinco centros. | Cambiar el nombre y la descripción. El código y el tipo no se cambian porque el reparto depende de ellos. |
+| **Capacidad normal** | Socios, sesiones y productos de barra que cada área atiende en un mes normal. | Cambiar los valores y hacer clic en **Guardar**. Conviene revisarla una vez al año. |
+
+> **Cuidado con los equipos:** un cambio en el costo, la vida útil o las fechas de un equipo recalcula la depreciación de todos los meses, incluso de los cerrados. Hacelo solo para corregir un error justificado.
+
+### 5.8 Controles y cierre
+
+**Para qué sirve:** comprobar que un mes está completo y correcto, y cerrarlo.
+
+Elegí el **Mes** arriba. La tabla de controles revisa, entre otras cosas:
+
+- Que haya ventas registradas y que tengan precio.
+- Que haya gastos.
+- Que el personal tenga horas asignadas.
+- Que haya conteo físico del inventario y que el inventario inicial sea el final del mes anterior.
+- Que el consumo real de cada insumo sea parecido al que indican las recetas.
+- Que los productos de la barra tengan receta.
+- Que haya clientes activos.
+- Que los estados cuadren entre sí.
+
+Cada control tiene un resultado:
+
+| Resultado | Qué significa |
+|---|---|
+| ✅ OK | Está correcto. |
+| ⚠ Advertencia | Conviene revisarlo, pero no impide cerrar el mes. |
+| ❌ Error | Hay que corregirlo antes de cerrar el mes. |
+
+**Cerrar el mes:** si no hay errores, aparece el botón **Cerrar** con el nombre del mes. Al cerrarlo, sus ventas, gastos, personal, inventario y clientes activos ya no se pueden modificar.
+
+**Reabrir el mes:** abrí **Reabrir el mes**, marcá la casilla de confirmación y hacé clic en **Reabrir mes**. Usalo solo para corregir un error; después volvé a cerrarlo.
+
+Más abajo están:
+
+- **Estado de todos los meses:** cuáles están cerrados y cuáles tienen errores o advertencias.
+- **Bitácora de cambios:** cada cambio hecho en la aplicación, con fecha, hora, tabla y detalle. Se puede descargar en Excel.
+
+Antes del primer cambio de cada día, la aplicación guarda sola una copia de la base de datos en `datos/respaldos`.
+
+### 5.9 Reportes y respaldos
 
 **Para qué sirve:** descargar los reportes y proteger la información.
 
@@ -258,57 +282,104 @@ Para descargar los estados de otro mes, trimestre o del año, usá el botón de 
 
 - **Crear respaldo ahora:** guarda una copia fechada de toda la información en la carpeta `datos/respaldos`.
 - **Descargar base de datos (.db):** descarga a la computadora el archivo con toda la información.
-- **Respaldos existentes:** lista de las copias guardadas.
+- **Respaldos existentes:** lista de las copias guardadas, incluidas las automáticas (terminan en `_auto`).
 
 Para recuperar un respaldo en la computadora del gimnasio: cerrá la aplicación, copiá el archivo de respaldo a la carpeta `datos`, cambiale el nombre a `powerfit.db` (reemplazando el actual) y volvé a abrir la aplicación.
 
-### 5.8 Manual de uso
+### 5.10 Manual de uso
 
 Esta misma guía.
 
 ---
 
-## 6. Tareas frecuentes, paso a paso
+## 6. Cómo editar las tablas
 
-**Registrar las ventas del día**
+Las tablas de **Captura de datos** y **Configuración** se editan como una hoja de cálculo:
 
-1. Abrí **Captura de datos** y la pestaña **Ventas**.
-2. Abrí **Registrar venta**.
-3. Elegí la fecha, el producto y la cantidad. Dejá el precio en 0 para usar el del catálogo.
-4. Hacé clic en **Registrar venta**. La venta aparece en la tabla.
+- **Cambiar un dato:** hacé doble clic en la celda, escribí el valor nuevo y presioná Enter. En las columnas con lista (producto, cuenta, centro), elegí la opción.
+- **Agregar una fila:** hacé clic en la fila vacía del final de la tabla (o en el **+** de la esquina superior derecha) y completala. En Productos, Equipos y Cuentas se agrega con el formulario **Agregar** que está debajo de la tabla.
+- **Borrar una fila:** marcá la casilla a la izquierda de la fila y hacé clic en el ícono de basurero de la esquina superior derecha. En Productos, Equipos y Cuentas se borra con el recuadro **Borrar** que está debajo de la tabla.
 
-**Registrar un gasto del mes**
+Los cambios no se guardan hasta que hacés clic en **Guardar cambios**. Con **Descartar cambios** la tabla vuelve a como estaba.
 
-1. Abrí **Captura de datos** y la pestaña **Gastos**.
-2. Abrí **Registrar gasto** y completá fecha, concepto, cuenta, centro, comportamiento y monto.
-3. Hacé clic en **Registrar gasto**.
+Al guardar, la aplicación revisa todas las filas:
+
+- Si todo está bien, guarda y muestra cuántas filas se agregaron, modificaron o borraron.
+- Si alguna fila tiene un error, **no guarda nada** y dice qué fila y qué dato corregir. Corregilo y volvé a hacer clic en **Guardar cambios**.
+
+Cada cambio guardado queda en la bitácora (sección 5.8).
+
+---
+
+## 7. Tareas frecuentes, paso a paso
+
+**Empezar un mes nuevo**
+
+1. Abrí **Captura de datos** y elegí en **Mes de trabajo** el mes marcado *(mes nuevo)*.
+2. En **Preparar mes**, dejá marcadas las opciones y hacé clic en **Preparar mes**.
+3. Revisá las pestañas **Personal** y **Gastos** y corregí lo que haya cambiado (por ejemplo, un aumento de salario o un recibo de luz distinto).
+
+**Registrar las ventas**
+
+1. En **Captura de datos**, elegí el mes y abrí la pestaña **Ventas**.
+2. Agregá una fila por venta con la fecha, el producto y la cantidad. Dejá el precio en 0 para usar el del catálogo.
+3. Hacé clic en **Guardar cambios**.
+
+**Registrar un gasto**
+
+1. En **Captura de datos**, pestaña **Gastos**, agregá una fila con fecha, concepto, cuenta, centro, comportamiento y monto.
+2. Hacé clic en **Guardar cambios**.
+
+**Corregir una venta o un gasto**
+
+1. Buscá la fila en la tabla del mes.
+2. Cambiá el dato directamente en la celda, o borrá la fila si sobra.
+3. Hacé clic en **Guardar cambios**.
+
+**Registrar compras de insumos y el conteo final**
+
+1. En **Captura de datos**, pestaña **Inventario**, anotá en cada insumo la cantidad y el valor comprados en el mes.
+2. Al final del mes, contá lo que queda de cada insumo y anotalo en **Cant. final (conteo)**. Si se botó producto dañado o vencido, anotalo en **Merma**.
+3. Hacé clic en **Guardar cambios** y revisá la tabla **Consumo del mes**: el consumo real debería parecerse al que indican las recetas.
+
+**Cambiar un salario o las horas de una persona**
+
+1. En **Captura de datos**, elegí el mes y abrí la pestaña **Personal**.
+2. Cambiá el salario, las cargas o las horas por centro y hacé clic en **Guardar cambios**.
 
 **Agregar un batido nuevo**
 
-1. En **Captura de datos → Productos y servicios**, agregá el batido con tipo **Batido**, centro **02** y cuenta **4.2.01**.
+1. En **Configuración → Productos y servicios**, abrí **Agregar producto o servicio**: tipo **Batido**, centro **02** y cuenta **4.2.01**.
 2. En **Catálogo de insumos → Recetas**, elegí el batido y agregá cada ingrediente con su cantidad por porción.
 3. Revisá su costo en **Costeo por servicio**.
 
 **Cambiar un precio**
 
-1. En **Captura de datos → Productos y servicios**, abrí **Editar / borrar producto**.
-2. Elegí el producto, escribí el precio nuevo y hacé clic en **Actualizar**.
+1. En **Configuración → Productos y servicios**, cambiá el precio en la tabla.
+2. Hacé clic en **Guardar cambios**.
 
 Las ventas ya registradas conservan el precio con que se hicieron.
 
-**Corregir un error en una venta o un gasto**
+**Registrar un equipo nuevo**
 
-1. Buscá el registro en la tabla y anotá su **id**.
-2. Borralo con **Borrar venta por ID** o **Borrar gasto por ID**.
-3. Registralo de nuevo con los datos correctos.
+1. En **Configuración → Equipos**, abrí **Agregar equipo**.
+2. Completá código, nombre, centro, fecha de inicio de uso, costo, valor residual y vida útil en meses.
+3. Hacé clic en **Agregar**. Su depreciación se suma desde el mes de inicio de uso.
 
 **Cerrar el mes**
 
-1. Verificá que todas las ventas y gastos del mes estén registrados.
-2. En **Estado de costos**, elegí **Mes** y el mes que se cierra. Revisá las cifras y los gráficos.
-3. Hacé clic en **Descargar estado de costos (Excel)**.
-4. En **Estado de resultados**, con el mismo mes, hacé clic en **Descargar estado de resultados (Excel)**.
+1. Verificá que estén registradas todas las ventas, los gastos, el personal, las compras, el conteo final del inventario y los clientes activos.
+2. Abrí **Controles y cierre** y elegí el mes. Corregí todos los ❌ y revisá las ⚠.
+3. Hacé clic en **Cerrar** (el botón tiene el nombre del mes).
+4. En **Estado de costos** y **Estado de resultados**, elegí **Mes** y el mes cerrado, revisá las cifras y descargá los Excel.
 5. En **Reportes y respaldos**, hacé clic en **Crear respaldo ahora**.
+
+**Corregir un mes cerrado**
+
+1. En **Controles y cierre**, elegí el mes y abrí **Reabrir el mes**.
+2. Marcá la casilla de confirmación y hacé clic en **Reabrir mes**.
+3. Hacé la corrección en **Captura de datos**.
+4. Volvé a **Controles y cierre** y cerrá el mes de nuevo.
 
 **Comparar períodos**
 
@@ -316,29 +387,35 @@ En **Estado de costos** o **Estado de resultados**, cambiá el período en la ba
 
 ---
 
-## 7. Reglas para que los números sean correctos
+## 8. Reglas para que los números sean correctos
 
 - **Usá la fecha real** de cada venta o gasto. La fecha decide en qué mes aparece.
 - **Registrá los montos sin IVA.** El sistema calcula costos, no impuestos.
 - **Elegí bien el centro de costo.** Un gasto en el centro equivocado cambia el resultado de las áreas.
 - **Usá las cuentas del Manual de Cuentas.** Cada cuenta tiene indicado su centro y su uso en el sistema.
+- **Asigná las horas reales del personal** a cada centro. Las horas deciden cuánto del salario va a cada área.
+- **Hacé el conteo físico** del inventario al final de cada mes. Sin conteo, el consumo de la barra no se puede calcular.
 - **No borres productos con historial.** Si un producto deja de venderse, cambiale el nombre.
-- **Usá la misma unidad** (gramos, mililitros, unidades) en el insumo y en la receta.
+- **Usá la misma unidad** (gramos, mililitros, unidades) en el insumo, en la receta y en el inventario.
+- **Cerrá cada mes** cuando sus controles estén correctos, y no lo reabras salvo para corregir un error.
 - **Hacé un respaldo** al terminar cada mes.
-
-La información de personal (salarios y horas por área), equipos (costo y vida útil), inventario mensual de insumos y número de clientes activos se carga al configurar el sistema. Si alguno de esos datos cambia, pedile al administrador del sistema que lo actualice.
 
 ---
 
-## 8. Problemas comunes y cómo resolverlos
+## 9. Problemas comunes y cómo resolverlos
 
 | Problema | Qué hacer |
 |---|---|
-| Registré una venta y no la veo en el estado. | Revisá el filtro de período: la venta solo aparece si su fecha está dentro del rango elegido. |
+| Registré una venta y no la veo en el estado. | Revisá que hayas hecho clic en **Guardar cambios** y que el filtro de período incluya la fecha de la venta. |
+| Al guardar aparece un error y no se guardó nada. | El mensaje indica la fila y el dato con problema. Corregilo y volvé a guardar. Si preferís empezar de nuevo, hacé clic en **Descartar cambios**. |
+| No puedo modificar una tabla; aparece un candado. | El mes está cerrado. Reabrilo en **Controles y cierre** si hay que corregir algo. |
+| No aparece el botón para cerrar el mes. | Hay al menos un control con ❌. Corregilo en **Captura de datos** y volvé a **Controles y cierre**. |
+| El control de continuidad del inventario marca error. | El inventario inicial de algún insumo no coincide con el final del mes anterior. Corregí la cantidad inicial en la pestaña **Inventario**. |
+| El consumo real de un insumo es muy distinto al de las recetas. | Revisá el conteo final, las compras y la merma. Si la receta cambió, actualizala en **Catálogo de insumos**. |
 | Aparece "Este período no tiene ventas registradas". | El mes elegido no tiene ventas. Elegí otro mes o registrá sus ventas. |
 | No puedo borrar un producto. | Tiene ventas o receta. Cambiale el nombre en lugar de borrarlo. |
 | No puedo borrar un insumo. | Se usa en una receta. Quitalo primero de la receta. |
-| Una venta salió con un ingreso distinto al esperado. | Revisá cantidad, precio y descuento en la tabla de Ventas. Si está mal, borrala por su id y registrala de nuevo. |
+| No puedo borrar una cuenta. | Tiene gastos o productos asociados. |
 | En la versión de internet desaparecieron datos que registré. | La versión de internet vuelve a los datos originales cuando se reinicia. Registrá la información en la versión de la computadora. |
 | Al hacer doble clic en `Iniciar_PowerFit.bat` sale "No se encontró Python". | Instalá Python desde python.org y volvé a intentar. |
 | La ventana negra dice que el puerto 8501 está en uso. | La aplicación ya está abierta. Entrá a `http://localhost:8501` en el navegador. |

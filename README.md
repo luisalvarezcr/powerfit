@@ -9,6 +9,7 @@ Proyecto del curso CP-460 *Selección, Diseño e Implementación de un Sistema d
 - Costea cada servicio y producto por **órdenes específicas**: materiales directos + mano de obra directa + costos indirectos aplicados con tasa predeterminada sobre capacidad normal.
 - Reparte cada mes el costo de Administración y Marketing a los centros productivos según sus ingresos.
 - Genera el estado de costos del servicio prestado, el estado de resultados y el estado por centro de costo, con filtro de período y descarga en Excel con formato oficial.
+- Toda la información se edita desde la aplicación. Cada cambio se valida y se guarda completo o no se guarda; los meses se revisan con controles y se cierran para protegerlos; cada cambio queda en una bitácora y la base se respalda sola cada día.
 
 Base normativa: NIC 2 (inventarios), NIC 16 (depreciación), NIC 19 (beneficios a empleados) y NIIF 15 (ingresos).
 
@@ -36,9 +37,12 @@ Requiere Python 3.11 o superior.
 | Ruta | Contenido |
 |---|---|
 | `app/Inicio.py` | Portada de la aplicación |
-| `app/pages/` | Estado de costos, estado de resultados, costeo, captura, catálogo de insumos y reportes |
+| `app/pages/` | Estado de costos, estado de resultados, costeo, captura de datos, catálogo de insumos, configuración, controles y cierre, reportes y manual de uso |
 | `app/motor_costos.py` | Motor de cálculo de costos y estados |
 | `app/reportes_excel.py` | Estados en Excel con formato de presentación |
+| `app/edicion.py` | Edición de tablas con validación, bloqueo de meses cerrados, bitácora y respaldo automático |
+| `app/operacion.py` | Controles del mes, cierre, reapertura y preparación de un mes nuevo |
+| `app/catalogo_cuentas.py` | Catálogo de cuentas del Manual de Cuentas |
 | `app/db.py` | Esquema de la base de datos SQLite |
 | `datos/powerfit.db` | Base de datos |
 | `app/seed_noviembre.py`, `app/seed_ejemplo.py` | Carga de datos de noviembre y proyecciones |

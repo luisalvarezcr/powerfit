@@ -68,6 +68,46 @@ PERSONAL_BASE = [
 ]
 
 
+def _plan_inventario():
+    """
+    Inventario de julio a octubre, continuo entre meses.
+    - Consumo del mes: lo que indican las recetas para lo vendido, mas la merma.
+    - Final: el saldo final base; en octubre, el saldo inicial real de noviembre.
+    - Inicial: el final del mes anterior (julio parte del saldo base).
+    - Compras: lo necesario para que inicial + compras - consumo = final.
+    Devuelve {insumo: {mes: (cant_ini, val_ini, cant_comp, val_comp, cant_final, merma)}}.
+    """
+    from seed_noviembre import INVENTARIO as INV_NOV, RECETAS
+    inicial_nov = {row[0]: row[1] for row in INV_NOV}
+
+    # Consumo teorico de cada mes = receta x unidades vendidas (mismo reparto que las ventas)
+    teorico = {}
+    for mes_num in MESES_PROYECTADOS:
+        unidades, repartidos = {"TE20": TES[mes_num]}, 0
+        for idx, (cod, _precio, prop) in enumerate(BATIDOS_MIX):
+            cant = round(BATIDOS[mes_num] * prop) if idx < len(BATIDOS_MIX) - 1 else BATIDOS[mes_num] - repartidos
+            repartidos += cant
+            unidades[cod] = cant
+        teorico[mes_num] = {}
+        for prod, insumo, cant_porcion in RECETAS:
+            teorico[mes_num][insumo] = teorico[mes_num].get(insumo, 0) + cant_porcion * unidades.get(prod, 0)
+
+    plan = {}
+    for cod, ci, vi, cc, vc, cf, merma in INVENTARIO_BASE:
+        precio = (vi + vc) / (ci + cc)
+        saldo = ci
+        plan[cod] = {}
+        for mes_num in MESES_PROYECTADOS:
+            consumo = round(teorico[mes_num].get(cod, 0) + merma, 3)   # recetas + merma
+            final = inicial_nov[cod] if mes_num == MESES_PROYECTADOS[-1] else cf
+            compras = consumo + final - saldo
+            if compras < 0:                       # no deberia ocurrir; se ajusta el final
+                compras, final = 0, saldo - consumo
+            plan[cod][mes_num] = (saldo, saldo * precio, compras, compras * precio, final, merma)
+            saldo = final
+    return plan
+
+
 def _varia(valor, pct=0.10):
     """Varia un valor +/- pct de forma aleatoria pero controlada."""
     factor = 1 + random.uniform(-pct, pct)
@@ -90,6 +130,8 @@ def limpiar_meses_antiguos():
 
 
 def seed_ejemplo():
+    global PLAN_INVENTARIO
+    PLAN_INVENTARIO = _plan_inventario()
     init_db()
     limpiar_meses_antiguos()
     with get_conn() as conn:
@@ -161,19 +203,10 @@ def seed_ejemplo():
             # (cantidad comprada y consumida), ligado a las ventas del periodo.
             # Asi el costo unitario promedio es estable y solo cambia el costo TOTAL
             # por el nivel de actividad. Es un supuesto conservador y defendible.
-            factor_vol = socios / 122.0  # nivel de actividad del mes vs. noviembre
-            inv_mes = []
-            for row in INVENTARIO_BASE:
-                cod, ci, vi, cc, vc, cf, merma = row
-                cu = (vi + vc) / (ci + cc) if (ci + cc) else 0   # precio unitario estable
-                # consumo base de noviembre, escalado por el nivel de actividad del mes
-                consumo_base = (ci + cc) - cf
-                consumo2 = max(0, round(consumo_base * factor_vol))
-                # compras ajustadas al consumo (mantener un saldo final similar)
-                cc2 = max(0, round(consumo2 + cf - ci))
-                vc2 = round(cc2 * cu)
-                cf2 = max(0, (ci + cc2) - consumo2)
-                inv_mes.append((mes, cod, ci, vi, cc2, vc2, cf2, merma))
+            # Inventario encadenado: el inicial de cada mes es el final del anterior,
+            # y octubre cierra con el saldo con que abre noviembre (dato real).
+            # Todo se valora al precio de compra constante (costo promedio = precio).
+            inv_mes = [(mes, cod, *PLAN_INVENTARIO[cod][mes_num]) for cod in PLAN_INVENTARIO]
             conn.executemany(
                 "INSERT INTO inventario (mes,insumo,cant_inicial,valor_inicial,cant_comprada,valor_compras,cant_final,merma) "
                 "VALUES (?,?,?,?,?,?,?,?)", inv_mes)
