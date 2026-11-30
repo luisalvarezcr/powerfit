@@ -14,6 +14,9 @@ Supuestos de comportamiento:
   movimiento a inicio de semana y menos el sabado.
 - Sesiones personales: pocos clientes que toman varias sesiones al mes.
 - Gastos: cada servicio se paga en su fecha habitual (alquiler el 1, agua el 12...).
+- Descuentos (solo meses proyectados): cerca del 4 % de los socios paga tarifa de
+  estudiante (15 %) y otro 4 % tarifa de pareja (10 %); varia segun quien este activo.
+- Visitas y clases: estimadas, porque el gimnasio no las registra.
 Todo es reproducible: las mismas semillas generan siempre los mismos datos.
 """
 import calendar
@@ -81,9 +84,37 @@ def socios_por_mes():
     return res
 
 
-def ventas_del_mes(mes, unidades_barra, sesiones):
+def descuento_socio(socio):
+    """Porcentaje de descuento fijo de cada socio: estudiante 15 %, pareja 10 %, el resto ninguno."""
+    x = random.Random(f"plan-{socio}").random()
+    if x < 0.04:
+        return 15
+    if x < 0.08:
+        return 10
+    return 0
+
+
+def visitas_del_mes(mes):
+    """Visitas estimadas: cada socio tiene su frecuencia habitual (ocasional, regular o frecuente)."""
+    r = random.Random(f"visitas-{ANIO}-{mes}")
+    escala = len(dias_abiertos(mes)) / 26
+    total = 0
+    for s in socios_por_mes()[mes]:
+        x = random.Random(f"frecuencia-{s}").random()
+        base = (4, 8) if x < 0.30 else (9, 14) if x < 0.75 else (15, 22)
+        total += round(r.randint(*base) * escala)
+    return total
+
+
+def clases_del_mes(mes):
+    """Clases grupales: dos por dia de lunes a viernes y una el sabado."""
+    return sum(2 if date(ANIO, mes, d).weekday() < 5 else 1 for d in dias_abiertos(mes))
+
+
+def ventas_del_mes(mes, unidades_barra, sesiones, con_descuentos=False):
     """
     unidades_barra: {codigo: (cantidad, precio)} de batidos y te.
+    con_descuentos: aplica el descuento fijo de cada socio (estudiante o pareja).
     Devuelve filas (fecha, comprobante, cliente, producto, cantidad, precio, descuento),
     ordenadas por fecha y con comprobante consecutivo.
     """
@@ -93,11 +124,12 @@ def ventas_del_mes(mes, unidades_barra, sesiones):
     filas = []
 
     for s in socios_por_mes()[mes]:
-        filas.append((_fecha(mes, dia_de_pago(s)), f"Socio {s:03d}", "MEM25", 25000))
+        desc = 25000 * descuento_socio(s) / 100 if con_descuentos else 0
+        filas.append((_fecha(mes, dia_de_pago(s)), f"Socio {s:03d}", "MEM25", 25000, desc))
 
     for codigo, (cantidad, precio) in unidades_barra.items():
         for d in r.choices(abiertos, weights=pesos, k=cantidad):
-            filas.append((_fecha(mes, d), "Cliente barra", codigo, precio))
+            filas.append((_fecha(mes, d), "Cliente barra", codigo, precio, 0))
 
     # Sesiones personales: 3 clientes; el primero entrena mas seguido
     clientes = r.choices(["Cliente personal 01", "Cliente personal 02", "Cliente personal 03"],
@@ -105,11 +137,11 @@ def ventas_del_mes(mes, unidades_barra, sesiones):
     semana = [d for d in abiertos if date(ANIO, mes, d).weekday() < 5] or abiertos
     dias = r.sample(semana, sesiones) if sesiones <= len(semana) else r.choices(semana, k=sesiones)
     for cliente, d in zip(clientes, dias):
-        filas.append((_fecha(mes, d), cliente, "PER12", 12000))
+        filas.append((_fecha(mes, d), cliente, "PER12", 12000, 0))
 
     filas.sort(key=lambda f: (f[0], f[2], f[1]))
-    return [(fecha, f"{ANIO}{mes:02d}-{i:04d}", cliente, prod, 1, precio, 0)
-            for i, (fecha, cliente, prod, precio) in enumerate(filas, 1)]
+    return [(fecha, f"{ANIO}{mes:02d}-{i:04d}", cliente, prod, 1, precio, desc)
+            for i, (fecha, cliente, prod, precio, desc) in enumerate(filas, 1)]
 
 
 def fecha_gasto(mes, comprobante):

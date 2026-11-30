@@ -5,14 +5,16 @@ Noviembre 2026 son los datos reales (cargados por seed_noviembre.py).
 
 Criterio de negocio: en un gimnasio establecido, las membresias y los servicios
 se mantienen relativamente constantes (hay rotacion natural de clientes, pero el
-total se mantiene en un rango estrecho). Los costos fijos (alquiler, salarios,
-servicios) NO cambian mes a mes.
+total se mantiene en un rango estrecho).
 
 Variabilidad aplicada:
-- Socios: rango 115-124 (rotacion natural, +/- 4% alrededor del dato real de 122)
-- Batidos, tes, sesiones: pequena variacion mensual
-- Compras de insumos: ligera variacion para que el consumo varie de forma realista
-- Costos fijos y salarios: constantes (realidad del negocio)
+- Socios: 117 a 121 (rotacion natural alrededor del dato real de 122)
+- Batidos, tes, sesiones: variacion mensual
+- Descuentos de estudiante y pareja segun los socios activos (ver distribucion.py)
+- Electricidad, agua y suministros de limpieza: varian con el consumo (MONTOS_MES)
+- Publicidad: campana en agosto y refuerzo en octubre
+- Alquiler, internet y salarios: constantes (contratos)
+- Inventario: compras segun lo que piden las recetas (ver _plan_inventario)
 """
 import random
 
@@ -60,6 +62,18 @@ GASTOS_BASE = [
     ("EST-05", "Limpieza y mantenimiento", "6.1.09", "03", "Fijo", 60000),
     ("EST-06", "Publicidad", "6.2.01", "04", "Fijo", 40000),
 ]
+
+# Monto de cada mes cuando no es constante (noviembre es la base de 85.000, 25.000...).
+# - Alquiler e internet: fijos por contrato.
+# - Electricidad y agua: varian con el consumo y los dias del ciclo de facturacion.
+# - Limpieza: el servicio es fijo, los suministros varian.
+# - Publicidad: base de 40.000; campana de medio año en agosto y refuerzo en octubre.
+MONTOS_MES = {
+    "EST-02": {7: 81640, 8: 87920, 9: 84310, 10: 89750},
+    "EST-03": {7: 23480, 8: 26150, 9: 24870, 10: 25940},
+    "EST-05": {7: 57800, 8: 61900, 9: 59400, 10: 62300},
+    "EST-06": {7: 40000, 8: 55000, 9: 40000, 10: 45000},
+}
 
 # Personal base (misma estructura que noviembre). Las horas del entrenador
 # entre general y personal se ajustan por mes segun las sesiones (ver seed_ejemplo).
@@ -162,7 +176,7 @@ def seed_ejemplo():
                 repartidos += cant
                 barra[cod] = (max(0, cant), precio)
             barra["TE20"] = (ntes, 2000)
-            ventas = distribucion.ventas_del_mes(mes_num, barra, sesiones=nses)
+            ventas = distribucion.ventas_del_mes(mes_num, barra, sesiones=nses, con_descuentos=True)
             conn.executemany(
                 "INSERT INTO ventas (fecha,comprobante,cliente,producto,cantidad,precio_unit,descuento) "
                 "VALUES (?,?,?,?,?,?,?)", ventas)
@@ -171,7 +185,8 @@ def seed_ejemplo():
             conn.executemany(
                 "INSERT INTO gastos (fecha,comprobante,proveedor,concepto,cuenta,centro,comportamiento,monto,notas) "
                 "VALUES (?,?,?,?,?,?,?,?,?)",
-                [(distribucion.fecha_gasto(mes_num, g[0]), g[0], "Proyeccion", g[1], g[2], g[3], g[4], g[5],
+                [(distribucion.fecha_gasto(mes_num, g[0]), g[0], "Proyeccion", g[1], g[2], g[3], g[4],
+                  MONTOS_MES.get(g[0], {}).get(mes_num, g[5]),
                   "PROYECCION - estructura real de nov 2026") for g in GASTOS_BASE])
 
             # Personal: barra (2 personas) + equipo de entrenamiento.
@@ -211,7 +226,8 @@ def seed_ejemplo():
             conn.execute(
                 "INSERT INTO actividad (mes,clientes_activos,visitas,clases,sesiones,horas_personales,notas) "
                 "VALUES (?,?,?,?,?,?,?)",
-                (mes, socios, 0, 0, nses, nses, "PROYECCION - supuesto academico basado en nov 2026"))
+                (mes, socios, distribucion.visitas_del_mes(mes_num), distribucion.clases_del_mes(mes_num), nses, nses,
+                 "PROYECCION - supuesto academico basado en nov 2026; visitas y clases estimadas"))
 
     import motor_costos
     motor_costos.registrar_reparto_real()

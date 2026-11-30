@@ -145,9 +145,12 @@ REPARTO = [
     (MES, "04", "Prorrateo de marketing segun ingresos netos por centro", 0.9842, 0.0077, 0.0081),
 ]
 
-ACTIVIDAD = [
-    (MES, 122, 0, 0, 8, 8, "122 miembros; 8 sesiones personales; barra con 145 productos vendidos"),
-]
+def _actividad():
+    """Socios y sesiones del gimnasio; visitas y clases estimadas (el gimnasio no las registra)."""
+    import distribucion
+    return [(MES, 122, distribucion.visitas_del_mes(11), distribucion.clases_del_mes(11), 8, 8,
+             "122 miembros; 8 sesiones personales; barra con 145 productos vendidos; "
+             "visitas y clases estimadas")]
 
 PARAMETROS = [
     # Capacidad normal mensual por centro (unidades de servicio). Base para la tasa
@@ -225,7 +228,7 @@ def seed():
             "VALUES (?,?,?,?,?,?)", REPARTO)
         conn.executemany(
             "INSERT INTO actividad (mes,clientes_activos,visitas,clases,sesiones,horas_personales,notas) "
-            "VALUES (?,?,?,?,?,?,?)", ACTIVIDAD)
+            "VALUES (?,?,?,?,?,?,?)", _actividad())
         conn.executemany("INSERT INTO parametros VALUES (?,?)", PARAMETROS)
 
     import motor_costos
