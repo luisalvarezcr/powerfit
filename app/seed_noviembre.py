@@ -171,24 +171,21 @@ BATIDOS_MIX = [
 
 
 def build_ventas():
-    """Genera las ventas reales de noviembre (membresias, barra, personal)."""
-    ventas = []
-    n = 0
-    # 122 membresias
-    for i in range(1, 123):
-        ventas.append(("2026-11-05", f"MEM-{i:03d}", f"Socio {i:03d}", "MEM25", 1, 25000, 0))
-    # 110 batidos repartidos entre sabores
-    for cod, precio, cant in BATIDOS_MIX:
-        for _ in range(cant):
-            n += 1
-            ventas.append(("2026-11-06", f"BAR-{n:03d}", "Cliente barra", cod, 1, precio, 0))
-    # 35 tes
-    for i in range(1, 36):
-        ventas.append(("2026-11-06", f"TE-{i:03d}", "Cliente barra", "TE20", 1, 2000, 0))
-    # 8 sesiones personales
-    for i in range(1, 9):
-        ventas.append(("2026-11-07", f"PER-{i:03d}", "Cliente personal", "PER12", 1, 12000, 0))
-    return ventas
+    """
+    Ventas reales de noviembre: 122 membresias, 110 batidos, 35 tes y 8 sesiones.
+    Los totales son los del gimnasio; las fechas se distribuyen en el mes como
+    ocurren normalmente (ver distribucion.py).
+    """
+    import distribucion
+    barra = {cod: (cant, precio) for cod, precio, cant in BATIDOS_MIX}
+    barra["TE20"] = (35, 2000)
+    return distribucion.ventas_del_mes(11, barra, sesiones=8)
+
+
+def build_gastos():
+    """Gastos de noviembre, cada uno en su fecha habitual de pago."""
+    import distribucion
+    return [(distribucion.fecha_gasto(11, g[1]), *g[1:]) for g in GASTOS]
 
 
 def seed():
@@ -216,7 +213,7 @@ def seed():
             "VALUES (?,?,?,?,?,?,?)", build_ventas())
         conn.executemany(
             "INSERT INTO gastos (fecha,comprobante,proveedor,concepto,cuenta,centro,comportamiento,monto,notas) "
-            "VALUES (?,?,?,?,?,?,?,?,?)", GASTOS)
+            "VALUES (?,?,?,?,?,?,?,?,?)", build_gastos())
         conn.executemany(
             "INSERT INTO personal (mes,persona,puesto,remuneracion,cargas,otros,horas_01g,horas_01p,horas_02,horas_03,horas_04) "
             "VALUES (?,?,?,?,?,?,?,?,?,?,?)", PERSONAL)

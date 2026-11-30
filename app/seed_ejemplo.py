@@ -15,6 +15,8 @@ Variabilidad aplicada:
 - Costos fijos y salarios: constantes (realidad del negocio)
 """
 import random
+
+import distribucion
 from db import get_conn, init_db
 
 random.seed(2026)  # reproducible: siempre genera los mismos numeros
@@ -23,7 +25,7 @@ random.seed(2026)  # reproducible: siempre genera los mismos numeros
 MESES_PROYECTADOS = [7, 8, 9, 10]
 
 # Socios por mes dentro de un rango realista y estable (rotacion natural)
-SOCIOS = {7: 117, 8: 120, 9: 118, 10: 121}
+SOCIOS = {m: distribucion.CONTEO_SOCIOS[m] for m in MESES_PROYECTADOS}
 # Total de batidos por mes (se reparten entre los 5 sabores). Variabilidad realista.
 BATIDOS = {7: 98, 8: 118, 9: 104, 10: 112}
 TES = {7: 30, 8: 40, 9: 33, 10: 36}
@@ -137,9 +139,6 @@ def seed_ejemplo():
     with get_conn() as conn:
         for mes_num in MESES_PROYECTADOS:
             mes = f"2026-{mes_num:02d}-01"
-            fventa = f"2026-{mes_num:02d}-05"
-            fventa6 = f"2026-{mes_num:02d}-06"
-            fventa7 = f"2026-{mes_num:02d}-07"
 
             # evitar duplicar
             ya = conn.execute("SELECT COUNT(*) FROM actividad WHERE mes=?", (mes,)).fetchone()[0]
@@ -156,23 +155,14 @@ def seed_ejemplo():
             ntes = TES[mes_num]
             nses = SESIONES[mes_num]
 
-            # Ventas
-            ventas = []
-            n = 0
-            for i in range(1, socios + 1):
-                ventas.append((fventa, f"MEM-{mes_num:02d}-{i:03d}", f"Socio {i:03d}", "MEM25", 1, 25000, 0))
-            # batidos repartidos entre sabores segun el mix (se escala al total del mes)
-            repartidos = 0
+            # Ventas: las cantidades del mes, con fechas, clientes y comprobantes realistas
+            barra, repartidos = {}, 0
             for idx, (cod, precio, prop) in enumerate(BATIDOS_MIX):
                 cant = round(nbat * prop) if idx < len(BATIDOS_MIX) - 1 else (nbat - repartidos)
                 repartidos += cant
-                for _ in range(max(0, cant)):
-                    n += 1
-                    ventas.append((fventa6, f"BAR-{mes_num:02d}-{n:03d}", "Cliente barra", cod, 1, precio, 0))
-            for i in range(1, ntes + 1):
-                ventas.append((fventa6, f"TE-{mes_num:02d}-{i:03d}", "Cliente barra", "TE20", 1, 2000, 0))
-            for i in range(1, nses + 1):
-                ventas.append((fventa7, f"PER-{mes_num:02d}-{i:03d}", "Cliente personal", "PER12", 1, 12000, 0))
+                barra[cod] = (max(0, cant), precio)
+            barra["TE20"] = (ntes, 2000)
+            ventas = distribucion.ventas_del_mes(mes_num, barra, sesiones=nses)
             conn.executemany(
                 "INSERT INTO ventas (fecha,comprobante,cliente,producto,cantidad,precio_unit,descuento) "
                 "VALUES (?,?,?,?,?,?,?)", ventas)
@@ -181,7 +171,7 @@ def seed_ejemplo():
             conn.executemany(
                 "INSERT INTO gastos (fecha,comprobante,proveedor,concepto,cuenta,centro,comportamiento,monto,notas) "
                 "VALUES (?,?,?,?,?,?,?,?,?)",
-                [(fventa, g[0], "Proyeccion", g[1], g[2], g[3], g[4], g[5],
+                [(distribucion.fecha_gasto(mes_num, g[0]), g[0], "Proyeccion", g[1], g[2], g[3], g[4], g[5],
                   "PROYECCION - estructura real de nov 2026") for g in GASTOS_BASE])
 
             # Personal: barra (2 personas) + equipo de entrenamiento.
