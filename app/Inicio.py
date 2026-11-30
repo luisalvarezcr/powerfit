@@ -55,6 +55,7 @@ st.sidebar.caption(
 st.sidebar.divider()
 st.sidebar.caption("El filtro de período está disponible en el Estado de costos "
                    "y el Estado de resultados, donde se realiza el análisis.")
+st.sidebar.caption("¿Primera vez? Abrí el **Manual de uso**, al final del menú.")
 
 # ---- HERO ----
 st.markdown(f"""

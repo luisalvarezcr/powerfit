@@ -163,7 +163,7 @@ total = costo_serv or 1
 peso_mo = ec["mano_obra"] / total
 st.info(f"En {etiqueta}, la **mano de obra** representa el {u.pct(peso_mo)} del costo del "
         f"servicio, propio de un negocio intensivo en personal. El margen bruto del "
-        f"periodo es **{u.pct((util_bruta/ingresos) if ingresos else 0)}**.")
+        f"período es **{u.pct((util_bruta/ingresos) if ingresos else 0)}**.")
 
 # ---- Exportacion ----
 st.download_button(

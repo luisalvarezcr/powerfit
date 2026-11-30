@@ -15,7 +15,7 @@ desde, hasta, etiqueta = u.selector_periodo(st, key_prefix="estresult")
 
 st.title("Estado de resultados por centro de costo")
 st.caption(f"Período: **{etiqueta}** · método de absorcion con prorrateo de CIF · "
-           "los valores se recalculan al cambiar el periodo o los datos")
+           "los valores se recalculan al cambiar el período o los datos")
 
 er = m.estado_resultados(desde, hasta)
 centros = ["01-G", "01-P", "02", "03", "04"]
@@ -28,14 +28,14 @@ nombres_cortos = {"01-G": "Entren. general", "01-P": "Entren. personal",
 mpct = (er["total"]["resultado_despues"]/er["total"]["ingresos"]) if er["total"]["ingresos"] else 0
 k1, k2, k3 = st.columns(3)
 k1.metric("Ingresos totales", u.crc(er["total"]["ingresos"]))
-k2.metric("Resultado del periodo", u.crc(er["total"]["resultado_despues"]))
+k2.metric("Resultado del período", u.crc(er["total"]["resultado_despues"]))
 k3.metric("Margen neto", u.pct(mpct))
 
 st.divider()
 
 # ---- Tabla formal ----
 def fila(label, key):
-    r = {"Linea": label}
+    r = {"Línea": label}
     tot = 0.0
     for c in centros:
         v = er["centros"][c].get(key, 0)
@@ -47,13 +47,13 @@ def fila(label, key):
 filas = [
     fila("Ingresos netos", "ingresos"),
     fila("(-) Consumo de barra", "consumo"),
-    fila("Margen de contribucion", "margen_contrib"),
+    fila("Margen de contribución", "margen_contrib"),
     fila("(-) Personal (MOD)", "personal"),
-    fila("(-) Depreciacion", "depreciacion"),
+    fila("(-) Depreciación", "depreciacion"),
     fila("(-) Gastos fijos", "gastos_fijos"),
     fila("Resultado antes de reparto", "resultado_antes"),
     fila("Reparto recibido / (cedido)", "reparto"),
-    fila("Resultado despues del reparto", "resultado_despues"),
+    fila("Resultado después del reparto", "resultado_despues"),
 ]
 df = pd.DataFrame(filas)
 st.dataframe(df, use_container_width=True, hide_index=True)
@@ -107,7 +107,7 @@ with g2:
 peor = min(["01-G", "01-P", "02"], key=lambda c: er["centros"][c]["resultado_despues"])
 mejor = max(["01-G", "01-P", "02"], key=lambda c: er["centros"][c]["resultado_despues"])
 st.info(f"En {etiqueta}, el centro que mas aporta es **{nombres_cortos[mejor]}** "
-        f"({u.crc(er['centros'][mejor]['resultado_despues'])}) y el que mas pesa "
+        f"({u.crc(er['centros'][mejor]['resultado_despues'])}) y el que más pesa "
         f"negativamente es **{nombres_cortos[peor]}** "
         f"({u.crc(er['centros'][peor]['resultado_despues'])}).")
 

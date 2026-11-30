@@ -1,4 +1,4 @@
-﻿"""Captura de datos: CRUD de productos, ventas y gastos."""
+"""Captura de datos: CRUD de productos, ventas y gastos."""
 import streamlit as st
 import pandas as pd
 
@@ -9,7 +9,7 @@ st.set_page_config(page_title="Captura de datos · Power Fit", page_icon=u.ICONO
 db.init_db()
 u.aplicar_marca(st)
 st.title("Captura de datos")
-st.caption("Alta, edicion y baja de la información del sistema (CRUD)")
+st.caption("Registro, edición y eliminación de productos, ventas y gastos")
 
 tab_prod, tab_ventas, tab_gastos = st.tabs(
     ["\U0001F3CB Productos y servicios", "\U0001F9FE Ventas", "\U0001F4B8 Gastos"])
@@ -24,7 +24,7 @@ with tab_prod:
             "SELECT codigo FROM cuentas WHERE grupo LIKE '4%'").fetchall()]
         productos = pd.read_sql_query("SELECT * FROM productos ORDER BY codigo", conn)
 
-    st.subheader("Catalogo actual")
+    st.subheader("Catálogo actual")
     st.dataframe(productos, use_container_width=True, hide_index=True)
 
     col1, col2 = st.columns(2)
@@ -66,11 +66,20 @@ with tab_prod:
                     st.success("Actualizado."); st.rerun()
                 if cdel.button("Borrar", type="secondary"):
                     with db.get_conn() as conn:
-                        conn.execute("DELETE FROM productos WHERE codigo=?", (sel,))
-                    st.success("Borrado."); st.rerun()
+                        usos = conn.execute(
+                            "SELECT (SELECT COUNT(*) FROM ventas WHERE producto=?) + "
+                            "(SELECT COUNT(*) FROM recetas WHERE producto=?)", (sel, sel)).fetchone()[0]
+                    if usos:
+                        st.error(f"No se puede borrar {sel}: tiene ventas o una receta registradas. "
+                                 "Para dejar de venderlo, cambiale el nombre (por ejemplo, agregá "
+                                 "'(descontinuado)') y conservá su historial.")
+                    else:
+                        with db.get_conn() as conn:
+                            conn.execute("DELETE FROM productos WHERE codigo=?", (sel,))
+                        st.success("Borrado."); st.rerun()
 
     st.download_button(
-        "\u2b07 Exportar catalogo (Excel)",
+        "\u2b07 Exportar catálogo (Excel)",
         data=u.df_to_excel_bytes({"Productos": productos}),
         file_name="Productos.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
@@ -99,11 +108,14 @@ with tab_ventas:
             cliente = c3.text_input("Cliente / referencia")
             c4, c5, c6 = st.columns(3)
             cant = c4.number_input("Cantidad", min_value=1.0, step=1.0, value=1.0)
-            precio = c5.number_input("Precio unitario", min_value=0.0, step=100.0)
+            precio = c5.number_input("Precio unitario (0 = precio del catálogo)", min_value=0.0, step=100.0)
             desc = c6.number_input("Descuento total", min_value=0.0, step=100.0)
             comp = st.text_input("Comprobante")
             if st.form_submit_button("Registrar venta", type="primary"):
                 with db.get_conn() as conn:
+                    if precio == 0:
+                        precio = conn.execute("SELECT precio_ref FROM productos WHERE codigo=?",
+                                              (prod,)).fetchone()[0] or 0
                     conn.execute(
                         "INSERT INTO ventas (fecha,comprobante,cliente,producto,cantidad,precio_unit,descuento) "
                         "VALUES (?,?,?,?,?,?,?)",
@@ -114,8 +126,11 @@ with tab_ventas:
         del_id = st.number_input("ID a borrar", min_value=1, step=1)
         if st.button("Borrar venta"):
             with db.get_conn() as conn:
-                conn.execute("DELETE FROM ventas WHERE id=?", (int(del_id),))
-            st.success("Venta borrada."); st.rerun()
+                n = conn.execute("DELETE FROM ventas WHERE id=?", (int(del_id),)).rowcount
+            if n:
+                st.success("Venta borrada."); st.rerun()
+            else:
+                st.warning(f"No existe una venta con ID {int(del_id)}.")
 
     st.download_button(
         "\u2b07 Exportar ventas (Excel)",
@@ -156,6 +171,16 @@ with tab_gastos:
                         "VALUES (?,?,?,?,?,?,?,?,?)",
                         (fecha.isoformat(), "", "", concepto, cuenta, centro, comport, monto, notas))
                 st.success("Gasto registrado."); st.rerun()
+
+    with st.expander("\U0001F5D1 Borrar gasto por ID", expanded=False):
+        del_gid = st.number_input("ID a borrar", min_value=1, step=1, key="del_gasto")
+        if st.button("Borrar gasto"):
+            with db.get_conn() as conn:
+                n = conn.execute("DELETE FROM gastos WHERE id=?", (int(del_gid),)).rowcount
+            if n:
+                st.success("Gasto borrado."); st.rerun()
+            else:
+                st.warning(f"No existe un gasto con ID {int(del_gid)}.")
 
     st.download_button(
         "\u2b07 Exportar gastos (Excel)",

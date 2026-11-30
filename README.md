@@ -12,6 +12,10 @@ Proyecto del curso CP-460 *Selección, Diseño e Implementación de un Sistema d
 
 Base normativa: NIC 2 (inventarios), NIC 16 (depreciación), NIC 19 (beneficios a empleados) y NIIF 15 (ingresos).
 
+## Manual de uso
+
+El [Manual de uso](MANUAL_DE_USO.md) explica cada sección y las tareas frecuentes, paso a paso. También se puede leer dentro de la aplicación, en la sección **Manual de uso**.
+
 ## Datos
 
 Noviembre de 2026 corresponde a datos del gimnasio. Julio a octubre de 2026 son proyecciones basadas en la estructura de costos de noviembre.
