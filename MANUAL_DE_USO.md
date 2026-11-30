@@ -37,7 +37,7 @@ Todos los cálculos se hacen solos. Cada vez que se registra o se corrige un dat
 
 **Desde internet (celular o computadora)**
 
-Abrí el enlace de la aplicación en el navegador. No hay que instalar nada.
+Abrí **https://powerfit.streamlit.app/** en el navegador. No hay que instalar nada.
 
 > En la versión de internet, la información registrada se puede perder cuando la aplicación se reinicia (por ejemplo, después de varios días sin uso). Esa versión sirve para consultar y para demostraciones. Para el trabajo diario del gimnasio, usá la versión instalada en la computadora.
 

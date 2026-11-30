@@ -1,6 +1,8 @@
 # Power Fit · Sistema de Costos
 
 Sistema de contabilidad y control de costos para **Power Fit**, centro de entrenamiento funcional en Heredia, Costa Rica.
+**Aplicación en línea:** https://powerfit.streamlit.app/
+
 Proyecto del curso CP-460 *Selección, Diseño e Implementación de un Sistema de Contabilidad de Costos* (Universidad Fidélitas, 2026).
 
 ## Qué hace
